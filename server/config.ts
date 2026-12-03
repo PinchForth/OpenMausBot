@@ -41,6 +41,8 @@ export const MIN_MCP_CALL_TIMEOUT_MINUTES = 1;
 export const MAX_MCP_CALL_TIMEOUT_MINUTES = 60;
 export const DEFAULT_MAX_CONCURRENT_BOT_THREADS = 3;
 export const MAX_CONCURRENT_BOT_THREADS = 10;
+/** Per-turn cap on new threads opened via coordinate_bots / start_thread. */
+export const DEFAULT_MAX_COORDINATE_BOTS_PER_TURN = 5;
 /** The floor keeps a log tail large enough for the event inspector's recent-line window. */
 export const MIN_THREAD_EVENT_LOG_BYTES = 256 * 1024;
 export const MAX_THREAD_EVENT_LOG_BYTES = 4 * 1024 * 1024 * 1024;
@@ -638,6 +640,10 @@ export function cacheKeepWarmSettings(cfg: AppConfig): { enabled: boolean; windo
 
 export function maxConcurrentBotThreads(cfg: { threads?: { maxConcurrentPerBot?: number } }): number {
   return cfg.threads?.maxConcurrentPerBot ?? DEFAULT_MAX_CONCURRENT_BOT_THREADS;
+}
+
+export function maxCoordinateBotsPerTurn(cfg: { threads?: { maxCoordinateBotsPerTurn?: number } }): number {
+  return cfg.threads?.maxCoordinateBotsPerTurn ?? DEFAULT_MAX_COORDINATE_BOTS_PER_TURN;
 }
 
 export function threadEventLogMaxBytes(cfg: AppConfig): number | null {

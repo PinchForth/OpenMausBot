@@ -164,6 +164,7 @@ import {
   threadEventLogMaxBytes,
   maxConcurrentBotThreads,
   threadEventLogRetentionDays,
+  maxCoordinateBotsPerTurn,
   saveConfig,
   showToolCallsEnabled,
   claudeUserMcpEnabled,
@@ -14578,8 +14579,8 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         const fresh = !destination && call.thread === "new";
         const folder = inMyFolderCwd(call.inMyFolder, fresh, store.taskByThread(internalSender.id, address.threadId)?.cwd, DATA_DIR);
         if (folder.error) return refuse(400, folder.error);
-        if (fresh && !EXTERNAL && internalCapability.openedThreads >= MAX_THREADS_OPENED_PER_TURN) {
-          return refuse(429, `You have already opened ${MAX_THREADS_OPENED_PER_TURN} threads this turn, which is the limit. Do not retry — finish your turn and tell the person which threads you still wanted to open, so they can open them or ask you again.`);
+        if (fresh && !EXTERNAL && internalCapability.openedThreads >= maxCoordinateBotsPerTurn(cfg)) {
+          return refuse(429, `You have already opened ${maxCoordinateBotsPerTurn(cfg)} threads this turn, which is the limit. Do not retry — finish your turn and tell the person which threads you still wanted to open, so they can open them or ask you again.`);
         }
         const botIds: string[] = [];
         for (const raw of call.botIds) {
@@ -14981,8 +14982,8 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         if (!title || !message) return json(res, 400, { error: "title and message are required" });
         if (title.length > 80) return json(res, 400, { error: "title must be at most 80 characters" });
         if (!fitsOnOneLine(title)) return json(res, 400, { error: "title must fit on one line" });
-        if (internalCapability.openedThreads >= MAX_THREADS_OPENED_PER_TURN) {
-          return json(res, 429, { error: `You have already opened ${MAX_THREADS_OPENED_PER_TURN} threads this turn, which is the limit. Do not retry — finish your turn and tell the person which threads you still wanted to open, so they can open them or ask you again.` });
+        if (internalCapability.openedThreads >= maxCoordinateBotsPerTurn(cfg)) {
+          return json(res, 429, { error: `You have already opened ${maxCoordinateBotsPerTurn(cfg)} threads this turn, which is the limit. Do not retry — finish your turn and tell the person which threads you still wanted to open, so they can open them or ask you again.` });
         }
         const toBotId = typeof body.toBotId === "string" && body.toBotId.trim() ? body.toBotId.trim() : from.id;
         const target = store.bot(toBotId);
